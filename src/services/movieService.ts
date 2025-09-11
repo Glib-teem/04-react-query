@@ -1,31 +1,50 @@
+import axios from 'axios';
 import type { MultiSearchResponse } from '../types/movie';
 
-const API_KEY = 'YOUR_API_KEY_HERE';
 const BASE_URL = 'https://api.themoviedb.org/3';
+const API_TOKEN = import.meta.env.VITE_TMDB_TOKEN;
 
-interface FetchMoviesParams {
+export interface SearchMoviesParams {
   query: string;
-  page: number;
+  page?: number;
 }
+
+const movieApi = axios.create({
+  baseURL: BASE_URL,
+  headers: {
+    Authorization: `Bearer ${API_TOKEN}`,
+    accept: 'application/json',
+  },
+});
 
 export const fetchMovies = async ({
   query,
-  page,
-}: FetchMoviesParams): Promise<MultiSearchResponse> => {
-  if (!query) {
-    throw new Error('Search query is required.');
+  page = 1,
+}: SearchMoviesParams): Promise<MultiSearchResponse> => {
+  try {
+    if (!API_TOKEN) {
+      throw new Error('TMDB API token is not configured');
+    }
+
+    const response = await movieApi.get<MultiSearchResponse>('/search/movie', {
+      params: {
+        query,
+        page,
+        include_adult: false,
+        language: 'en-US',
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error('TMDB API Error:', error.response?.data || error.message);
+      throw new Error(
+        `API Error: ${error.response?.status} - ${
+          error.response?.statusText || error.message
+        }`
+      );
+    }
+    throw error;
   }
-
-  const response = await fetch(
-    `${BASE_URL}/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(
-      query
-    )}&page=${page}`
-  );
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch movies. Please try again.');
-  }
-
-  const data: MultiSearchResponse = await response.json();
-  return data;
 };

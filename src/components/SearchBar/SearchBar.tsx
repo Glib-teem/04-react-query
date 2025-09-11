@@ -1,11 +1,17 @@
 import React from 'react';
-import { Formik, Form, Field, ErrorMessage } from 'formik';
-import type { FormikHelpers } from 'formik';
+import {
+  Formik,
+  Form,
+  Field,
+  ErrorMessage as FormikError,
+  type FormikHelpers,
+} from 'formik';
 import * as Yup from 'yup';
 import styles from './SearchBar.module.css';
 
 interface SearchBarProps {
   onSubmit: (query: string) => void;
+  hasSearchError?: boolean;
 }
 
 interface SearchFormValues {
@@ -15,12 +21,12 @@ interface SearchFormValues {
 const validationSchema = Yup.object({
   query: Yup.string()
     .trim()
-    .min(2, 'Search query must be at least 2 characters long')
+    .min(1, 'Please enter your search query')
     .max(100, 'Search query must be less than 100 characters')
     .required('Please enter your search query'),
 });
 
-const SearchBar: React.FC<SearchBarProps> = ({ onSubmit }) => {
+const SearchBar: React.FC<SearchBarProps> = ({ onSubmit, hasSearchError }) => {
   const handleSubmit = (
     values: SearchFormValues,
     { setSubmitting }: FormikHelpers<SearchFormValues>
@@ -46,18 +52,22 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSubmit }) => {
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
         >
-          {({ isSubmitting }) => (
+          {({ isSubmitting, touched, errors }) => (
             <Form className={styles.form}>
               <div className={styles.inputWrapper}>
                 <Field
-                  className={styles.input}
+                  className={`${styles.input} ${
+                    (touched.query && errors.query) || hasSearchError
+                      ? styles.inputError
+                      : ''
+                  }`}
                   type="text"
                   name="query"
                   autoComplete="off"
                   placeholder="Search movies..."
                   autoFocus
                 />
-                <ErrorMessage
+                <FormikError
                   name="query"
                   component="div"
                   className={styles.error}
