@@ -15,17 +15,18 @@ const MovieGrid: React.FC<MovieGridProps> = ({ movies, onSelect }) => {
       : placeholderImage;
 
   const formatRating = (rating?: number) =>
-    typeof rating === 'number' ? rating.toFixed(1) : 'N/A';
+    typeof rating === 'number' && !isNaN(rating) ? rating.toFixed(1) : 'N/A';
+
+  const formatReleaseYear = (date?: string | null) => {
+    if (!date) return 'N/A';
+    const parsed = new Date(date);
+    return isNaN(parsed.getTime()) ? 'N/A' : parsed.getFullYear();
+  };
 
   return (
     <ul className={styles.grid}>
       {movies.map((movie) => {
         if (!movie.id) return null;
-
-        const releaseYear =
-          movie.release_date && !isNaN(new Date(movie.release_date).getTime())
-            ? new Date(movie.release_date).getFullYear()
-            : 'N/A';
 
         return (
           <li
@@ -52,7 +53,9 @@ const MovieGrid: React.FC<MovieGridProps> = ({ movies, onSelect }) => {
               >
                 {movie.title ?? 'No title available'}
               </h3>
-              <p className={styles.year}>{releaseYear}</p>
+              <p className={styles.year}>
+                {formatReleaseYear(movie.release_date)}
+              </p>
             </div>
           </li>
         );
