@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { MultiSearchResponse } from '../types/movie';
+import type { Movie } from '../types/movie';
 
 const BASE_URL = 'https://api.themoviedb.org/3';
 const API_TOKEN = import.meta.env.VITE_TMDB_TOKEN;
@@ -7,6 +7,14 @@ const API_TOKEN = import.meta.env.VITE_TMDB_TOKEN;
 export interface SearchMoviesParams {
   query: string;
   page?: number;
+}
+
+// Локально визначений інтерфейс відповіді API
+interface MultiSearchResponse {
+  page: number;
+  results: Movie[];
+  total_pages: number;
+  total_results: number;
 }
 
 const movieApi = axios.create({

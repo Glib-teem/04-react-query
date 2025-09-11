@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  Formik,
-  Form,
-  Field,
-  ErrorMessage as FormikError,
-  type FormikHelpers,
-} from 'formik';
-import * as Yup from 'yup';
+import { toast } from 'react-hot-toast';
 import styles from './SearchBar.module.css';
 
 interface SearchBarProps {
@@ -14,25 +7,21 @@ interface SearchBarProps {
   hasSearchError?: boolean;
 }
 
-interface SearchFormValues {
-  query: string;
-}
-
-const validationSchema = Yup.object({
-  query: Yup.string()
-    .trim()
-    .min(1, 'Please enter your search query')
-    .max(100, 'Search query must be less than 100 characters')
-    .required('Please enter your search query'),
-});
-
 const SearchBar: React.FC<SearchBarProps> = ({ onSubmit, hasSearchError }) => {
-  const handleSubmit = (
-    values: SearchFormValues,
-    { setSubmitting }: FormikHelpers<SearchFormValues>
-  ) => {
-    onSubmit(values.query.trim());
-    setSubmitting(false);
+  const handleSubmit = async (formData: FormData) => {
+    const query = formData.get('query') as string;
+
+    if (!query || query.trim().length === 0) {
+      toast.error('Please enter your search query.');
+      return;
+    }
+
+    if (query.trim().length > 100) {
+      toast.error('Search query must be less than 100 characters');
+      return;
+    }
+
+    onSubmit(query.trim());
   };
 
   return (
@@ -47,43 +36,30 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSubmit, hasSearchError }) => {
           Powered by TMDB
         </a>
 
-        <Formik
-          initialValues={{ query: '' }}
-          validationSchema={validationSchema}
-          onSubmit={handleSubmit}
+        <form
+          className={styles.form}
+          action={handleSubmit}
         >
-          {({ isSubmitting, touched, errors }) => (
-            <Form className={styles.form}>
-              <div className={styles.inputWrapper}>
-                <Field
-                  className={`${styles.input} ${
-                    (touched.query && errors.query) || hasSearchError
-                      ? styles.inputError
-                      : ''
-                  }`}
-                  type="text"
-                  name="query"
-                  autoComplete="off"
-                  placeholder="Search movies..."
-                  autoFocus
-                />
-                <FormikError
-                  name="query"
-                  component="div"
-                  className={styles.error}
-                />
-              </div>
+          <div className={styles.inputWrapper}>
+            <input
+              className={`${styles.input} ${
+                hasSearchError ? styles.inputError : ''
+              }`}
+              type="text"
+              name="query"
+              autoComplete="off"
+              placeholder="Search movies..."
+              autoFocus
+            />
+          </div>
 
-              <button
-                className={styles.button}
-                type="submit"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? 'Searching...' : 'Search'}
-              </button>
-            </Form>
-          )}
-        </Formik>
+          <button
+            className={styles.button}
+            type="submit"
+          >
+            Search
+          </button>
+        </form>
       </div>
     </header>
   );
