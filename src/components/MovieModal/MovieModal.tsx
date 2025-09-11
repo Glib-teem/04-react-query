@@ -39,17 +39,25 @@ const MovieModal: React.FC<MovieModalProps> = ({ movie, onClose }) => {
     return `https://image.tmdb.org/t/p/original${backdropPath}`;
   };
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString: string | null) => {
     if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('en-US', {
+
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return 'N/A';
+    }
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
   };
 
-  const formatRating = (rating: number) => {
-    return `${rating.toFixed(1)}/10`;
+  const formatRating = (rating?: number) => {
+    if (typeof rating === 'number') {
+      return `${rating.toFixed(1)}/10`;
+    }
+    return 'N/A';
   };
 
   return createPortal(
@@ -72,7 +80,7 @@ const MovieModal: React.FC<MovieModalProps> = ({ movie, onClose }) => {
         <div className={styles.imageContainer}>
           <img
             src={getBackdropUrl(movie.backdrop_path)}
-            alt={movie.title}
+            alt={movie.title ?? 'Movie backdrop'}
             className={styles.image}
           />
           <div className={styles.imageOverlay}></div>
@@ -83,7 +91,7 @@ const MovieModal: React.FC<MovieModalProps> = ({ movie, onClose }) => {
             id="modal-title"
             className={styles.title}
           >
-            {movie.title}
+            {movie.title ?? 'No title available'}
           </h2>
 
           {movie.overview && (
@@ -102,7 +110,7 @@ const MovieModal: React.FC<MovieModalProps> = ({ movie, onClose }) => {
               </span>
             </div>
 
-            {movie.vote_count > 0 && (
+            {typeof movie.vote_count === 'number' && movie.vote_count > 0 && (
               <div className={styles.detailItem}>
                 <strong>Vote Count:</strong> {movie.vote_count.toLocaleString()}
               </div>
