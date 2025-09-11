@@ -18,8 +18,12 @@ const MovieGrid: React.FC<MovieGridProps> = ({ movies, onSelect }) => {
     return `https://image.tmdb.org/t/p/w500${posterPath}`;
   };
 
-  const formatRating = (rating: number) => {
-    return rating.toFixed(1);
+  // Виправлено: додано перевірку на наявність рейтингу, щоб уникнути помилки.
+  const formatRating = (rating: number | undefined) => {
+    if (typeof rating === 'number') {
+      return rating.toFixed(1);
+    }
+    return 'N/A';
   };
 
   return (
